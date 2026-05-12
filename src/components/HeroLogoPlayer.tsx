@@ -210,7 +210,7 @@ export function HeroLogoPlayer() {
           if (!path) continue;
 
           const targetOpacity = numberFromStyle(path.dataset.targetOpacity ?? "", 1);
-          path.style.opacity = `${targetOpacity * easeInOut((elapsed - item.start - 80) / (item.duration * 0.7))}`;
+          path.style.opacity = `${targetOpacity * fillP}`;
 
           if (item.rise) {
             const rise = item.rise * (1 - p);
