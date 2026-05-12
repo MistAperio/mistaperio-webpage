@@ -11,7 +11,7 @@ export function Header({
   onThemeChange: (mode: ThemeMode) => void;
 }) {
   return (
-    <header className="site-header" data-reveal>
+    <header className="site-header">
       <a className="brand-lockup" href="#top" aria-label="雾启工作室首页">
         <LogoFrame size="small" alt="" />
         <span className="brand-text">{studio.name}</span>

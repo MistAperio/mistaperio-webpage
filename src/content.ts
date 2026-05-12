@@ -1,7 +1,7 @@
 export const studio = {
   name: "雾启工作室",
   englishName: "MistAperio Studio",
-  motto: "雾生万象，启以为光。",
+  motto: "雾生万象，启以为光",
   githubUrl: "https://github.com/MistAperio",
 };
 

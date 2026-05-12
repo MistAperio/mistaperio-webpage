@@ -2,15 +2,11 @@ import type { ReactNode } from "react";
 import type { ThemeMode } from "../lib/theme";
 import { MonitorIcon, MoonIcon, SunIcon } from "./Icons";
 
-const themeOptions = [
-  { mode: "auto", label: "跟随系统", icon: MonitorIcon },
-  { mode: "light", label: "白天模式", icon: SunIcon },
-  { mode: "dark", label: "夜晚模式", icon: MoonIcon },
-] satisfies Array<{
-  mode: ThemeMode;
-  label: string;
-  icon: () => ReactNode;
-}>;
+const nextMode: Record<ThemeMode, ThemeMode> = {
+  auto: "light",
+  light: "dark",
+  dark: "auto",
+};
 
 export function ThemeSwitch({
   themeMode,
@@ -19,24 +15,17 @@ export function ThemeSwitch({
   themeMode: ThemeMode;
   onChange: (mode: ThemeMode) => void;
 }) {
-  return (
-    <div className="theme-switch" aria-label="主题切换">
-      {themeOptions.map((option) => {
-        const Icon = option.icon;
+  const Icon = themeMode === "dark" ? MoonIcon : themeMode === "light" ? SunIcon : MonitorIcon;
 
-        return (
-          <button
-            key={option.mode}
-            type="button"
-            aria-label={option.label}
-            title={option.label}
-            data-active={themeMode === option.mode ? "true" : "false"}
-            onClick={() => onChange(option.mode)}
-          >
-            <Icon />
-          </button>
-        );
-      })}
-    </div>
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label="切换主题"
+      title="切换主题"
+      onClick={() => onChange(nextMode[themeMode])}
+    >
+      <Icon />
+    </button>
   );
 }

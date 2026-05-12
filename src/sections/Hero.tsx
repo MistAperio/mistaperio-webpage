@@ -13,7 +13,7 @@ export function Hero() {
       <div className="hero-inner">
         <div className="hero-copy" data-reveal>
           <p className="eyebrow">{studio.englishName}</p>
-          <h1 id="hero-title">{studio.name}</h1>
+          <h1 id="hero-title">将灵感变为现实</h1>
           <p className="tagline">{studio.motto}</p>
           <p className="hero-text">
             一个安静推进想法的工作室入口，集中展示项目、方向与公开协作位置。
