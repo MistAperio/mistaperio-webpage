@@ -185,7 +185,7 @@ export function HeroLogoPlayer() {
 
       for (const item of drawables) {
         const p = easeInOut((elapsed - item.start) / item.duration);
-        const fillP = easeInOut((elapsed - item.start - item.duration * 0.58) / (item.duration * 0.42));
+        const fillP = p;
         const lineP = p < 0.72 ? easeInOut(p / 0.72) : 1 - easeInOut((p - 0.72) / 0.28);
         const offsetP = 1 - p;
 
