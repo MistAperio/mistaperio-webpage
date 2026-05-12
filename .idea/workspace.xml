@@ -4,11 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3bb2f57e-aaeb-4def-9e06-7126606820db" name="更改" comment="feat: 添加图标">
+    <list default="true" id="3bb2f57e-aaeb-4def-9e06-7126606820db" name="更改" comment="feat: hero界面图标动画">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bun.lock" beforeDir="false" afterPath="$PROJECT_DIR$/bun.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/sections/Hero.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/sections/Hero.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/AnimatedLogo.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/HeroLogoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/HeroLogoPlayer.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/styles.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -51,6 +52,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "bun",
+    "npm.dev.executor": "Run",
     "settings.editor.selected.configurable": "settings.javascript.runtime",
     "ts.external.directory.path": "/Users/jerry/dev/mistaperio-webpage/node_modules/typescript/lib",
     "vue.rearranger.settings.migration": "true"
@@ -63,6 +65,23 @@
         <entry key="com.intellij.reactbuddy.reactInspector" value="false" />
       </map>
     </option>
+  </component>
+  <component name="RunManager">
+    <configuration name="dev" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="dev" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="npm.dev" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -78,7 +97,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1778406889194</updated>
-      <workItem from="1778406890204" duration="15146000" />
+      <workItem from="1778406890204" duration="21670000" />
     </task>
     <task id="LOCAL-00001" summary="feat: v1">
       <option name="closed" value="true" />
@@ -96,7 +115,15 @@
       <option name="project" value="LOCAL" />
       <updated>1778549739610</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="feat: hero界面图标动画">
+      <option name="closed" value="true" />
+      <created>1778561424758</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1778561424758</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -105,6 +132,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="feat: v1" />
     <MESSAGE value="feat: 添加图标" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: 添加图标" />
+    <MESSAGE value="feat: hero界面图标动画" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: hero界面图标动画" />
   </component>
 </project>

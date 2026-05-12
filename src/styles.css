@@ -342,9 +342,9 @@ svg {
   display: grid;
   place-items: center;
   justify-self: center;
-  width: min(28vw, 18.5rem);
-  min-width: 13.5rem;
-  aspect-ratio: 1;
+  width: min(36vw, 24rem);
+  min-width: 16rem;
+  aspect-ratio: 218.45551 / 135.57414;
 }
 
 .hero-mark::before {
@@ -352,8 +352,7 @@ svg {
 }
 
 .hero-logo-player,
-.hero-logo-player > div,
-.animated-logo-svg {
+.hero-logo-player > div {
   width: 100%;
   height: 100%;
 }
@@ -364,7 +363,7 @@ svg {
   background: transparent;
 }
 
-.animated-logo-svg {
+.hero-logo-player svg {
   display: block;
   overflow: visible;
 }
@@ -568,8 +567,8 @@ footer span:last-child {
   }
 
   .hero-mark {
-    width: min(42vw, 12.5rem);
-    min-width: 9.5rem;
+    width: min(50vw, 16rem);
+    min-width: 12rem;
     order: -1;
     justify-self: center;
   }
