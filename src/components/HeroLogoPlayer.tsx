@@ -8,11 +8,20 @@ type Drawable = {
   duration: number;
   strokeWidth: number;
   rise?: number;
+  shapeReveal?: boolean;
 };
 
 type PopTarget = {
   id: string;
   shadowId?: string;
+  start: number;
+  duration: number;
+  rise?: number;
+};
+
+type WipeTarget = {
+  ids: string[];
+  shadowIds?: string[];
   start: number;
   duration: number;
 };
@@ -21,18 +30,36 @@ const drawables: Drawable[] = [
   { ids: ["path14436"], shadowIds: ["path14461"], start: 80, duration: 340, strokeWidth: 1.7, rise: 8 },
   { ids: ["path14438"], shadowIds: ["path14465"], start: 190, duration: 360, strokeWidth: 1.7, rise: 8 },
   { ids: ["path14437"], shadowIds: ["path14462"], start: 310, duration: 350, strokeWidth: 1.7, rise: 8 },
-  { ids: ["path14434"], shadowIds: ["path14466"], start: 560, duration: 430, strokeWidth: 1.55 },
-  { ids: ["path14435"], shadowIds: ["path14464"], start: 780, duration: 300, strokeWidth: 1.45 },
-  { ids: ["path14440", "path14441"], shadowIds: ["path14472", "path14473"], start: 1020, duration: 320, strokeWidth: 1.35 },
+  {
+    ids: ["path14434"],
+    shadowIds: ["path14466"],
+    start: 560,
+    duration: 430,
+    strokeWidth: 1.55,
+    shapeReveal: true,
+  },
+  {
+    ids: ["path14435"],
+    shadowIds: ["path14464"],
+    start: 780,
+    duration: 300,
+    strokeWidth: 1.45,
+    shapeReveal: true,
+  },
+];
+
+const wipeTargets: WipeTarget[] = [
+  { ids: ["path14440", "path14441"], shadowIds: ["path14472", "path14473"], start: 1020, duration: 320 },
 ];
 
 const popTargets: PopTarget[] = [
-  { id: "path14439", start: 1260, duration: 220 },
-  { id: "path14442", shadowId: "path14474", start: 1320, duration: 240 },
+  { id: "path14439", start: 1260, duration: 220, rise: 5 },
+  { id: "path14442", shadowId: "path14474", start: 1320, duration: 240, rise: 6 },
 ];
 
 const allAnimatedIds = [
   ...drawables.flatMap((item) => [...item.ids, ...(item.shadowIds ?? [])]),
+  ...wipeTargets.flatMap((item) => [...item.ids, ...(item.shadowIds ?? [])]),
   ...popTargets.flatMap((item) => [item.id, item.shadowId].filter(Boolean) as string[]),
 ];
 
@@ -69,15 +96,156 @@ function getTargetFill(path: SVGPathElement) {
   return path.style.fill || path.getAttribute("fill") || "currentColor";
 }
 
-function setScaleFromCenter(path: SVGGraphicsElement, scale: number) {
+function getCenter(path: SVGGraphicsElement) {
   const box = path.getBBox();
-  const centerX = box.x + box.width / 2;
-  const centerY = box.y + box.height / 2;
+
+  return {
+    x: box.x + box.width / 2,
+    y: box.y + box.height / 2,
+  };
+}
+
+function setScaleFromCenter(path: SVGGraphicsElement, scale: number, rise = 0) {
+  const center = getCenter(path);
 
   path.setAttribute(
     "transform",
-    `translate(${centerX} ${centerY}) scale(${scale}) translate(${-centerX} ${-centerY})`,
+    `translate(${center.x} ${center.y + rise}) scale(${scale}) translate(${-center.x} ${-center.y})`,
   );
+}
+
+function getCombinedBox(paths: SVGGraphicsElement[]) {
+  const boxes = paths.map((path) => path.getBBox());
+  const minX = Math.min(...boxes.map((box) => box.x));
+  const minY = Math.min(...boxes.map((box) => box.y));
+  const maxX = Math.max(...boxes.map((box) => box.x + box.width));
+  const maxY = Math.max(...boxes.map((box) => box.y + box.height));
+
+  return {
+    x: minX,
+    y: minY,
+    width: maxX - minX,
+    height: maxY - minY,
+  };
+}
+
+function createWipeMask(svg: SVGSVGElement, target: WipeTarget, index: number) {
+  const paths = [...target.ids, ...(target.shadowIds ?? [])]
+    .map((id) => getPath(svg, id))
+    .filter(Boolean) as SVGPathElement[];
+
+  if (paths.length === 0) return undefined;
+
+  let defs = svg.querySelector("defs");
+  if (!defs) {
+    defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    svg.prepend(defs);
+  }
+
+  const box = getCombinedBox(paths);
+  const padding = 8;
+  const maskId = `hero-logo-wipe-${index}`;
+  const mask = document.createElementNS("http://www.w3.org/2000/svg", "mask");
+  const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+
+  mask.setAttribute("id", maskId);
+  mask.setAttribute("maskUnits", "userSpaceOnUse");
+  mask.setAttribute("x", `${box.x - padding}`);
+  mask.setAttribute("y", `${box.y - padding}`);
+  mask.setAttribute("width", `${box.width + padding * 2}`);
+  mask.setAttribute("height", `${box.height + padding * 2}`);
+  rect.setAttribute("x", `${box.x - padding}`);
+  rect.setAttribute("y", `${box.y - padding}`);
+  rect.setAttribute("width", "0");
+  rect.setAttribute("height", `${box.height + padding * 2}`);
+  rect.setAttribute("fill", "white");
+  mask.appendChild(rect);
+  defs.appendChild(mask);
+
+  for (const path of paths) {
+    path.setAttribute("mask", `url(#${maskId})`);
+  }
+
+  return {
+    rect,
+    x: box.x - padding,
+    width: box.width + padding * 2,
+  };
+}
+
+function copyPathForMask(source: SVGPathElement) {
+  const clone = source.cloneNode(false) as SVGPathElement;
+
+  clone.removeAttribute("id");
+  clone.removeAttribute("class");
+  clone.removeAttribute("style");
+  clone.removeAttribute("filter");
+  clone.removeAttribute("opacity");
+  clone.removeAttribute("fill-opacity");
+  clone.removeAttribute("stroke");
+  clone.removeAttribute("stroke-width");
+  clone.removeAttribute("stroke-opacity");
+  clone.removeAttribute("stroke-dasharray");
+  clone.removeAttribute("stroke-dashoffset");
+  clone.removeAttribute("mask");
+  clone.setAttribute("fill", "white");
+
+  return clone;
+}
+
+function createShapeRevealMask(svg: SVGSVGElement, item: Drawable, index: number) {
+  if (!item.shapeReveal) return undefined;
+
+  const paths = [...item.ids, ...(item.shadowIds ?? [])]
+    .map((id) => getPath(svg, id))
+    .filter(Boolean) as SVGPathElement[];
+
+  if (paths.length === 0) return undefined;
+
+  let defs = svg.querySelector("defs");
+  if (!defs) {
+    defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    svg.prepend(defs);
+  }
+
+  const box = getCombinedBox(paths);
+  const padding = 12;
+  const maskId = `hero-logo-shape-reveal-${index}`;
+  const clipId = `hero-logo-shape-clip-${index}`;
+  const clipPath = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+  const clipRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  const mask = document.createElementNS("http://www.w3.org/2000/svg", "mask");
+
+  clipPath.setAttribute("id", clipId);
+  clipPath.setAttribute("clipPathUnits", "userSpaceOnUse");
+  clipRect.setAttribute("x", `${box.x - padding}`);
+  clipRect.setAttribute("y", `${box.y - padding}`);
+  clipRect.setAttribute("width", "0");
+  clipRect.setAttribute("height", `${box.height + padding * 2}`);
+  clipPath.appendChild(clipRect);
+  defs.appendChild(clipPath);
+  mask.setAttribute("id", maskId);
+  mask.setAttribute("maskUnits", "userSpaceOnUse");
+  mask.setAttribute("x", `${box.x - padding}`);
+  mask.setAttribute("y", `${box.y - padding}`);
+  mask.setAttribute("width", `${box.width + padding * 2}`);
+  mask.setAttribute("height", `${box.height + padding * 2}`);
+  mask.setAttribute("clip-path", `url(#${clipId})`);
+
+  for (const path of paths) {
+    mask.appendChild(copyPathForMask(path));
+  }
+
+  defs.appendChild(mask);
+
+  for (const path of paths) {
+    path.setAttribute("mask", `url(#${maskId})`);
+  }
+
+  return {
+    rect: clipRect,
+    width: box.width + padding * 2,
+  };
 }
 
 function finishLogo(svg: SVGSVGElement) {
@@ -93,6 +261,7 @@ function finishLogo(svg: SVGSVGElement) {
     path.style.strokeOpacity = "0";
     path.style.strokeDashoffset = "0";
     path.style.strokeDasharray = "none";
+    path.removeAttribute("mask");
     path.removeAttribute("transform");
   }
 }
@@ -166,6 +335,22 @@ export function HeroLogoPlayer() {
       }
     }
 
+    const shapeRevealMasks = drawables.map((item, index) =>
+      createShapeRevealMask(svg, item, index),
+    );
+
+    const wipeMasks = wipeTargets.map((item, index) => {
+      for (const id of [...item.ids, ...(item.shadowIds ?? [])]) {
+        const path = getPath(svg, id);
+        if (!path) continue;
+
+        path.style.opacity = "0";
+        path.style.fillOpacity = path.dataset.targetFillOpacity ?? "1";
+      }
+
+      return createWipeMask(svg, item, index);
+    });
+
     for (const item of popTargets) {
       for (const id of [item.id, item.shadowId].filter(Boolean) as string[]) {
         const path = getPath(svg, id);
@@ -173,7 +358,7 @@ export function HeroLogoPlayer() {
 
         path.style.opacity = "0";
         path.style.fillOpacity = path.dataset.targetFillOpacity ?? "1";
-        setScaleFromCenter(path, 0.18);
+        setScaleFromCenter(path, 0.18, item.rise ?? 0);
       }
     }
 
@@ -183,11 +368,16 @@ export function HeroLogoPlayer() {
     const tick = (now: number) => {
       const elapsed = now - startedAt;
 
-      for (const item of drawables) {
+      for (const [index, item] of drawables.entries()) {
+        const shapeReveal = shapeRevealMasks[index];
         const p = easeInOut((elapsed - item.start) / item.duration);
         const fillP = p;
         const lineP = p < 0.72 ? easeInOut(p / 0.72) : 1 - easeInOut((p - 0.72) / 0.28);
         const offsetP = 1 - p;
+
+        if (shapeReveal) {
+          shapeReveal.rect.setAttribute("width", `${shapeReveal.width * p}`);
+        }
 
         for (const id of item.ids) {
           const path = getPath(svg, id);
@@ -196,8 +386,8 @@ export function HeroLogoPlayer() {
           const length = numberFromStyle(path.dataset.length ?? "", 0);
           const targetFillOpacity = numberFromStyle(path.dataset.targetFillOpacity ?? "", 1);
           path.style.strokeDashoffset = `${length * offsetP}`;
-          path.style.strokeOpacity = `${lineP}`;
-          path.style.fillOpacity = `${targetFillOpacity * fillP}`;
+          path.style.strokeOpacity = `${shapeReveal ? 0 : lineP}`;
+          path.style.fillOpacity = `${targetFillOpacity * (shapeReveal ? 1 : fillP)}`;
 
           if (item.rise) {
             const rise = item.rise * (1 - p);
@@ -210,7 +400,7 @@ export function HeroLogoPlayer() {
           if (!path) continue;
 
           const targetOpacity = numberFromStyle(path.dataset.targetOpacity ?? "", 1);
-          path.style.opacity = `${targetOpacity * fillP}`;
+          path.style.opacity = `${targetOpacity * (shapeReveal ? 1 : fillP)}`;
 
           if (item.rise) {
             const rise = item.rise * (1 - p);
@@ -219,9 +409,27 @@ export function HeroLogoPlayer() {
         }
       }
 
+      for (const [index, item] of wipeTargets.entries()) {
+        const p = easeInOut((elapsed - item.start) / item.duration);
+        const mask = wipeMasks[index];
+
+        if (mask) {
+          mask.rect.setAttribute("width", `${mask.width * p}`);
+        }
+
+        for (const id of [...item.ids, ...(item.shadowIds ?? [])]) {
+          const path = getPath(svg, id);
+          if (!path) continue;
+
+          const targetOpacity = numberFromStyle(path.dataset.targetOpacity ?? "", 1);
+          path.style.opacity = `${targetOpacity * p}`;
+        }
+      }
+
       for (const item of popTargets) {
         const p = easeInOut((elapsed - item.start) / item.duration);
         const scale = 0.18 + 0.82 * popEase(p);
+        const rise = (item.rise ?? 0) * (1 - p);
 
         for (const id of [item.shadowId, item.id].filter(Boolean) as string[]) {
           const path = getPath(svg, id);
@@ -229,7 +437,7 @@ export function HeroLogoPlayer() {
 
           const targetOpacity = numberFromStyle(path.dataset.targetOpacity ?? "", 1);
           path.style.opacity = `${targetOpacity * p}`;
-          setScaleFromCenter(path, scale);
+          setScaleFromCenter(path, scale, rise);
         }
       }
 
