@@ -16,7 +16,7 @@ export function Hero() {
           <h1 id="hero-title">将灵感变为现实</h1>
           <p className="tagline">{studio.motto}</p>
           <p className="hero-text">
-            一个安静推进想法的工作室入口，集中展示项目、方向与公开协作位置。
+            雾启工作室致力于发掘偶然间的灵感，并为全球开发者提供创意的舞台。
           </p>
           <div className="hero-actions">
             <a className="primary-link" href={studio.githubUrl} target="_blank" rel="noreferrer">
