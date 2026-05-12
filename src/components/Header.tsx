@@ -14,7 +14,7 @@ export function Header({
     <header className="site-header" data-reveal>
       <a className="brand-lockup" href="#top" aria-label="雾启工作室首页">
         <LogoFrame size="small" alt="" />
-        <span>{studio.name}</span>
+        <span className="brand-text">{studio.name}</span>
       </a>
       <nav className="top-nav" aria-label="主导航">
         {links.map((link) => (

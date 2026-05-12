@@ -1,4 +1,4 @@
-import logoUrl from "../../sources/logo.png";
+import logoUrl from "../../sources/lw-logo.svg";
 
 export function LogoFrame({ size, alt }: { size: "small" | "large"; alt: string }) {
   return (
