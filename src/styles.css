@@ -351,15 +351,22 @@ svg {
   display: none;
 }
 
-.hero-mark img {
-  position: relative;
+.hero-logo-player,
+.hero-logo-player > div,
+.animated-logo-svg {
   width: 100%;
+  height: 100%;
 }
 
-.hero-mark .logo-frame {
+.hero-logo-player {
   position: relative;
-  transform: rotate(-4deg);
-  animation: markFloat 7s ease-in-out infinite;
+  display: block;
+  background: transparent;
+}
+
+.animated-logo-svg {
+  display: block;
+  overflow: visible;
 }
 
 main > section:not(.hero) {
@@ -526,16 +533,6 @@ footer span:last-child {
   }
   to {
     transform: translateX(4%) rotate(-4deg);
-  }
-}
-
-@keyframes markFloat {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-4deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(-2deg);
   }
 }
 

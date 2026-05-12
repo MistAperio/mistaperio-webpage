@@ -1,6 +1,6 @@
 import { studio } from "../content";
 import { ArrowIcon } from "../components/Icons";
-import { LogoFrame } from "../components/LogoFrame";
+import { HeroLogoPlayer } from "../components/HeroLogoPlayer";
 
 export function Hero() {
   return (
@@ -28,7 +28,7 @@ export function Hero() {
           </div>
         </div>
         <div className="hero-mark" data-reveal>
-          <LogoFrame size="large" alt="雾启工作室标志" />
+          <HeroLogoPlayer />
         </div>
       </div>
     </section>
